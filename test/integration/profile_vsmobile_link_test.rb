@@ -34,8 +34,13 @@ class ProfileVsmobileLinkTest < ActionDispatch::IntegrationTest
     assert_select "h2.vl-h2", text: "うまくいかないとき"
     assert_select ".vl-steps li", 5
     assert_select ".vl-bookmark dd", text: "自由（例: KGY 戦績送信）"
-    assert_select ".vl-faq li", 3
+    assert_select ".vl-faq li", 4
     assert_select ".vl-steps a[href=?]", new_user_session_path, text: "設定を開く →"
+
+    # Android の Chrome はブックマークの画面から開いても動かないので、アドレスバーから開く手順を出す
+    assert_select ".vl-steps .vl-android", text: /Android の Chrome の場合:.*アドレスバー.*KGY 戦績送信/m
+    assert_select ".vl-faq li b", text: "Android の Chrome で、ブックマークを開いても何も起きない"
+    assert_select ".vl-faq li span", text: /アドレスバーに直接貼り付けても動きません/
 
     sign_in @user
     get vsmobile_guide_path
