@@ -108,6 +108,54 @@ class RotationWorkflowManagerTest < ActiveSupport::TestCase
     assert_equal "あと1試合です【現在：第1試合】", titles[@players["E"].id]
   end
 
+  test "同じ試合の結果が立て続けに 2 回届いても、試合は 1 つしかできない" do
+    # 2 件目は、1 件目が保存する前に読んだ枠（まだ試合なし）を持っている状態をつくる
+    stale_rotation_match = @rotation.rotation_matches.find_by(match_index: 0)
+    record_current(0)
+    second = manager
+
+    second.define_singleton_method(:current_rotation_match) { stale_rotation_match }
+
+    result = nil
+    assert_no_difference "Match.count" do
+      result = second.record_current_match!(winning_team: 2, suit_ids: suit_ids)
+    end
+
+    assert_not result.success?
+    assert_equal "この試合の結果はすでに入力されています。", result.error_message
+    assert_equal 1, @rotation.reload.current_match_index, "2 件目で現在の試合が進まない"
+  end
+
+  test "未入力の試合の結果が立て続けに 2 回届いても、試合は 1 つしかできない" do
+    manager.next_match!(expected_index: 0)
+    pending = @rotation.rotation_matches.find_by(match_index: 0)
+    stale_pending = @rotation.rotation_matches.find_by(match_index: 0)
+    assert manager.record_pending_match!(match_index: 0, winning_team: 1, suit_ids: suit_ids).success?
+    first_match_id = pending.reload.match_id
+    assert_not_nil first_match_id
+
+    second = manager
+    second.send(:rotation).rotation_matches.define_singleton_method(:find_by) { |*| stale_pending }
+
+    result = nil
+    assert_no_difference "Match.count" do
+      result = second.record_pending_match!(match_index: 0, winning_team: 2, suit_ids: suit_ids)
+    end
+
+    assert_not result.success?
+    assert_equal "この試合の結果はすでに入力されています。", result.error_message
+    assert_equal first_match_id, pending.reload.match_id, "先に保存した試合はそのまま"
+  end
+
+  test "1 つの枠に 2 つめの試合はデータベースが弾く" do
+    record_current(0)
+    rotation_match = @rotation.rotation_matches.find_by(match_index: 0)
+
+    assert_raises ActiveRecord::RecordNotUnique do
+      Match.new(event: @rotation.event, played_at: Time.current, winning_team: 1, rotation_match_id: rotation_match.id).save!(validate: false)
+    end
+  end
+
   test "試合を削除すると未入力に戻り、現在の試合は動かない" do
     record_current(0)
     match = @rotation.rotation_matches.find_by(match_index: 0).match
