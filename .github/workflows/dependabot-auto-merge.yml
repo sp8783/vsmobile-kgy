@@ -4,10 +4,12 @@ name: Dependabot の自動マージ
 # major の更新は何もしない（手でマージ）。main の保護ルール（lint / scan_ruby / scan_js / test が必須）があるので、
 # 予約した自動マージは CI が通るまで待つ。マージ後は通常どおり CI → デプロイが走る（リリース PR ではないのでタグ・告知は動かない）。
 #
-# Dependabot の PR では通常の secrets が読めないため pull_request_target で動かす。
-# base ブランチの権限で動くので、PR 側のコードはチェックアウトも実行もしない。
+# pull_request で動かす。Dependabot が起こした run では Actions の secret は読めず、Dependabot の secret が読める。
+# そのため MOBILE_SUITS_UPDATE_TOKEN は Actions と Dependabot の両方の secret に同じ PAT を登録しておく。
+# （以前は pull_request_target で動かしていたが、公開リポジトリでは 2026-12-02 から GitHub が標準で止めている。#464）
+# PR 側のコードはチェックアウトも実行もしない。
 on:
-  pull_request_target:
+  pull_request:
 
 permissions:
   contents: read
@@ -25,6 +27,13 @@ jobs:
       PR_URL: ${{ github.event.pull_request.html_url }}
 
     steps:
+      - name: Check token
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::MOBILE_SUITS_UPDATE_TOKEN が読めません。Settings → Secrets and variables → Dependabot に、Actions と同じ PAT を同じ名前で登録してください"
+            exit 1
+          fi
+
       # 外部の Actions はコミット SHA で固定する
       - name: Fetch Dependabot metadata
         id: metadata
