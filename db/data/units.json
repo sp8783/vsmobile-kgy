@@ -1336,14 +1336,14 @@
       "imageUrl": "https://img.atwiki.jp/exvs2infiniteboost/attach/178/121/ms.png",
       "imageLocalPath": "./output/images/178_ダブルオーガンダム セブンソード／G.png",
       "tags": [
-        "主役機",
         "コスト3000",
-        "機動戦士ガンダム00V",
+        "主役機",
         "バリア",
         "カウンター",
         "武装切替",
         "機体スキン",
-        "MSV"
+        "MSV",
+        "機動戦士ガンダム00V"
       ],
       "metadata": {
         "durability": "720",
@@ -1910,7 +1910,8 @@
         "変形",
         "復活",
         "カウンター",
-        "機動戦士Zガンダム"
+        "機動戦士Zガンダム",
+        "背面射撃"
       ],
       "metadata": {
         "durability": "620",
@@ -2176,7 +2177,7 @@
         "durability": "680",
         "formChange": "なし",
         "moveType": "通常BD",
-        "bdCount": "6",
+        "bdCount": "7",
         "redLockRange": "B",
         "hasTransform": false,
         "hasShield": true,
@@ -2734,7 +2735,7 @@
         "新機動戦記ガンダムW Endless Waltz"
       ],
       "metadata": {
-        "durability": "680",
+        "durability": "660",
         "formChange": "アクティブクロークモード",
         "moveType": "通常BD",
         "bdCount": "7",
@@ -4146,7 +4147,7 @@
         "有線"
       ],
       "metadata": {
-        "durability": "660",
+        "durability": "640",
         "formChange": "なし",
         "moveType": "通常BD",
         "bdCount": "7",
@@ -8419,7 +8420,7 @@
     }
   ],
   "metadata": {
-    "scrapedAt": "2026-11-29T00:59:34.675247+00:00",
+    "scrapedAt": "2026-12-10T08:41:00.495247+00:00",
     "sourceUrl": "https://w.atwiki.jp/exvs2infiniteboost/pages/123.html",
     "totalUnits": 255,
     "scraperVersion": "0.2.0",
