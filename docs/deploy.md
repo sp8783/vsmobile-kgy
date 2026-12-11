@@ -20,6 +20,7 @@ main への push（リリースブランチのマージ）で CI が成功する
 - **gem・GitHub Actions**: Dependabot が毎日 5:00 JST に確認します。gem は間接依存も対象です。patch / minor の PR は `.github/workflows/dependabot-auto-merge.yml` が CI 後にマージします（major は手で）。脆弱性はリポジトリ設定の Dependabot security updates がスケジュールを待たずに PR を出します
 - **Ruby**: GitHub Actions「Ruby の更新確認」（`.github/workflows/ruby-update.yml`、毎日 5:00 JST）が、`ruby/setup-ruby` が入れられて Docker Hub に `ruby:<版>-slim` がある新しい版を見つけると、`.ruby-version`・`Dockerfile`・README・`docs/development.md` と、workflow で SHA 固定している `ruby/setup-ruby` を上げる PR を作ります。patch は自動マージを予約し、minor / major は下書きの PR にします（取り込みと修正は手で。中身は `lib/ruby_update/`）。手元で確かめるだけなら `bin/rails ruby_update:check` です
 - PR の作成には、リポジトリの Secret `MOBILE_SUITS_UPDATE_TOKEN`（Fine-grained PAT）を使います（機体データの更新確認と同じ）
+- Dependabot の PR のマージにも同じ PAT を使います。Dependabot が起こした workflow からは Actions の secret が読めないので、Settings → Secrets and variables → **Dependabot** にも同じ名前で登録しておきます（PAT を作り直したら両方を更新）
 
 ## 手元からデプロイする
 
