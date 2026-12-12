@@ -357,7 +357,7 @@ class RotationWorkflowManager
     )
   end
 
-  # 次周の試合データ。前周の休みタイミングを保ちつつ対戦パターンを変える planner を優先し、
+  # 次周の試合データ。前周の組む順番と休みタイミングを保ちつつ、当たる順番と配信台を変える planner を優先し、
   # 前周が想定構造でない場合は1周目と同じシャッフル生成にフォールバックする
   def next_round_match_data
     matches_by_rotation = event_rotation_match_player_ids
@@ -367,7 +367,7 @@ class RotationWorkflowManager
 
     planned = NextRoundRotationPlanner.new(
       previous_matches: previous_matches,
-      history_matches: matches_by_rotation.values.flatten(1),
+      history_rounds: matches_by_rotation.values,
       random: random
     ).plan
     return RotationGenerator.new(users_by_id.values.shuffle(random: random)).generate unless planned
