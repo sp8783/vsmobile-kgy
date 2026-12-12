@@ -157,8 +157,8 @@ class RotationTemplateCatalog
     TEMPLATES.keys.sort
   end
 
-  # 8人の場合のみ1セット6試合、それ以外は1セット3試合
+  # 1セット = 同じペアで続けて戦うまとまり（5人は同じ4人で戦うまとまり）。4人は4試合、8人は6試合、それ以外は3試合
   def self.matches_per_set(player_count)
-    player_count == 8 ? 6 : 3
+    { 4 => 4, 8 => 6 }.fetch(player_count, 3)
   end
 end

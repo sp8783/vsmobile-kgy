@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_25_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -155,7 +155,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_090000) do
     t.index ["event_id", "played_at"], name: "index_matches_on_event_id_and_played_at"
     t.index ["event_id"], name: "index_matches_on_event_id"
     t.index ["played_at"], name: "index_matches_on_played_at"
-    t.index ["rotation_match_id"], name: "index_matches_on_rotation_match_id"
+    t.index ["rotation_match_id"], name: "index_matches_on_rotation_match_id", unique: true
   end
 
   create_table "mobile_suits", force: :cascade do |t|
@@ -224,7 +224,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_090000) do
     t.bigint "team2_player1_id", null: false
     t.bigint "team2_player2_id", null: false
     t.datetime "updated_at", null: false
-    t.index ["match_id"], name: "index_rotation_matches_on_match_id"
+    t.index ["match_id"], name: "index_rotation_matches_on_match_id", unique: true
     t.index ["rotation_id", "match_index"], name: "index_rotation_matches_on_rotation_id_and_match_index", unique: true
     t.index ["rotation_id"], name: "index_rotation_matches_on_rotation_id"
   end

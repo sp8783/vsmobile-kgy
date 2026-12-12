@@ -108,7 +108,7 @@ class RotationWorkflowManager
 
     rotation_match = current_rotation_match
     return failure_result("試合が見つかりません。") unless rotation_match
-    return failure_result("この試合の結果はすでに入力されています。") if rotation_match.match_id.present?
+    return already_recorded_result if rotation_match.match_id.present?
 
     match = rotation.event.matches.build(
       played_at: Time.current,
@@ -118,8 +118,14 @@ class RotationWorkflowManager
     build_match_players(match, rotation_match, suit_ids)
 
     completed = false
+    duplicate = false
 
     ActiveRecord::Base.transaction do
+      if recorded_meanwhile?(rotation_match)
+        duplicate = true
+        raise ActiveRecord::Rollback
+      end
+
       unless match.save
         raise ActiveRecord::Rollback
       end
@@ -130,11 +136,14 @@ class RotationWorkflowManager
       completed = complete_if_all_recorded!
     end
 
+    return already_recorded_result if duplicate
     return failure_result("結果の保存に失敗しました: #{match.errors.full_messages.join(', ')}") if match.errors.any?
 
     broadcast_rotation_update(rotation)
     notify_upcoming_players(rotation) unless completed
     success_result(rotation: rotation, completed: completed)
+  rescue ActiveRecord::RecordNotUnique
+    already_recorded_result
   rescue StandardError => error
     failure_result("結果の保存中にエラーが発生しました: #{error.message}")
   end
@@ -154,18 +163,27 @@ class RotationWorkflowManager
     build_match_players(match, rotation_match, suit_ids)
 
     completed = false
+    duplicate = false
 
     ActiveRecord::Base.transaction do
+      if recorded_meanwhile?(rotation_match)
+        duplicate = true
+        raise ActiveRecord::Rollback
+      end
+
       raise ActiveRecord::Rollback unless match.save
 
       rotation_match.update!(match: match)
       completed = complete_if_all_recorded!
     end
 
+    return already_recorded_result if duplicate
     return failure_result("結果の保存に失敗しました: #{match.errors.full_messages.join(', ')}") if match.errors.any?
 
     broadcast_rotation_update(rotation)
     success_result(rotation: rotation, completed: completed)
+  rescue ActiveRecord::RecordNotUnique
+    already_recorded_result
   rescue StandardError => error
     failure_result("結果の保存中にエラーが発生しました: #{error.message}")
   end
@@ -232,6 +250,17 @@ class RotationWorkflowManager
 
   def current_rotation_match
     rotation.rotation_matches.find_by(match_index: rotation.current_match_index)
+  end
+
+  # 同じ結果の送信が立て続けに 2 回届くことがある（ボタンの二重押し・通信の再送）。
+  # 枠の行をロックして、先の 1 件が保存し終わるのを待ってから、もう入力済みになっていないかを確かめる
+  def recorded_meanwhile?(rotation_match)
+    rotation_match.lock!
+    rotation_match.match_id.present?
+  end
+
+  def already_recorded_result
+    failure_result("この試合の結果はすでに入力されています。")
   end
 
   # 現在の試合を移す。スキップした試合に戻る場合はスキップを解除し、開始時刻を付け直す
@@ -328,7 +357,7 @@ class RotationWorkflowManager
     )
   end
 
-  # 次周の試合データ。前周の休みタイミングを保ちつつ対戦パターンを変える planner を優先し、
+  # 次周の試合データ。前周の組む順番と休みタイミングを保ちつつ、当たる順番と配信台を変える planner を優先し、
   # 前周が想定構造でない場合は1周目と同じシャッフル生成にフォールバックする
   def next_round_match_data
     matches_by_rotation = event_rotation_match_player_ids
@@ -338,7 +367,7 @@ class RotationWorkflowManager
 
     planned = NextRoundRotationPlanner.new(
       previous_matches: previous_matches,
-      history_matches: matches_by_rotation.values.flatten(1),
+      history_rounds: matches_by_rotation.values,
       random: random
     ).plan
     return RotationGenerator.new(users_by_id.values.shuffle(random: random)).generate unless planned
