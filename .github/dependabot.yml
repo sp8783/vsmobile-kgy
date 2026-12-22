@@ -13,11 +13,6 @@ updates:
   allow:
     - dependency-type: all
   open-pull-requests-limit: 10
-  # Kamal 2.13 以上は kamal-proxy v0.10.5 以上を求める。本番で `kamal proxy reboot` を済ませるまで止める（古いままだとデプロイが止まる。済んだらこの ignore を外す。#491）
-  ignore:
-    - dependency-name: kamal
-      versions:
-        - ">= 2.13.0"
   groups:
       ruby-dependencies:
         patterns:
