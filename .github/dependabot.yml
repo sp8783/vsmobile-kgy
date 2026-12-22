@@ -1,6 +1,7 @@
 version: 2
 # 毎日 5:00（日本時間）に更新を確認する（機体データの更新確認・Ruby の更新確認と同じ時刻）。daily は平日だけなので cron で指定する。
 # PR は .github/workflows/dependabot-auto-merge.yml が CI 後に自動でマージする（major は手で）。
+# グループは patch / minor だけにまとめる。major は gem ごとの別の PR になる（まとめ PR に major が 1 件入ると、全体が自動マージされなくなるため。#491）
 # gem は間接依存（Kamal の net-ssh など）も対象にする。脆弱性の修正はリポジトリ設定の Dependabot security updates が、このスケジュールを待たずに PR を出す
 updates:
 - package-ecosystem: bundler
@@ -12,10 +13,18 @@ updates:
   allow:
     - dependency-type: all
   open-pull-requests-limit: 10
+  # Kamal 2.13 以上は kamal-proxy v0.10.5 以上を求める。本番で `kamal proxy reboot` を済ませるまで止める（古いままだとデプロイが止まる。済んだらこの ignore を外す。#491）
+  ignore:
+    - dependency-name: kamal
+      versions:
+        - ">= 2.13.0"
   groups:
       ruby-dependencies:
         patterns:
           - "*"
+        update-types:
+          - minor
+          - patch
 - package-ecosystem: github-actions
   directory: "/"
   schedule:
@@ -27,3 +36,6 @@ updates:
       actions-dependencies:
         patterns:
           - "*"
+        update-types:
+          - minor
+          - patch
