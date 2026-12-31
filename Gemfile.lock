@@ -132,7 +132,7 @@ GEM
       actionview (>= 7.0.0)
       activesupport (>= 7.0.0)
     json (3.3.2)
-    jwt (3.5.0)
+    jwt (3.6.1)
       base64
     kamal (2.13.0)
       activesupport (>= 7.0)
@@ -287,7 +287,7 @@ GEM
       zeitwerk (~> 2.6)
     rainbow (3.1.1)
     rake (13.4.2)
-    rbs (4.4.0)
+    rbs (4.4.1)
       logger
       prism (>= 1.6.0)
       tsort
